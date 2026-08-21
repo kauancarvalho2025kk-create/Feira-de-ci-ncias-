@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sudoku Difícil | Feira de Ciências 3B</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+
+        .sudoku-game {
+            max-width: 800px;
+            margin: auto;
+            text-align: center;
+        }
+
+        .game-status {
+            display: flex;
+            justify-content: center;
+            gap: 45px;
+            margin: 25px 0;
+            font-size: 13px;
+        }
+
+        .status-item span {
+            display: block;
+            margin-top: 5px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        /* TABULEIRO */
+
+        .sudoku-board {
+            display: grid;
+            grid-template-columns: repeat(9, 43px);
+
+            width: max-content;
+            margin: 25px auto;
+
+            border: 3px solid #222;
+        }
+
+        .sudoku-cell {
+            width: 43px;
+            height: 43px;
+
+            padding: 0;
+
+            border: 1px solid #aaa;
+
+            background: white;
+
+            font-size: 17px;
+            font-weight: 600;
+
+            text-align: center;
+
+            cursor: pointer;
+
+            transition:
+                background .2s ease,
+                transform .15s ease;
+        }
+
+        .sudoku-cell:hover:not(.fixed) {
+            background: #f1f1ef;
+        }
+
+        .sudoku-cell.fixed {
+            background: #e7e7e4;
+            cursor: default;
+        }
+
+        .sudoku-cell.selected {
+            outline: 3px solid #777;
+            outline-offset: -3px;
+        }
+
+        .sudoku-cell.erro {
+            animation: erro .25s ease;
+        }
+
+        @keyframes erro {
+
+            0% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            50% {
+                transform: translateX(5px);
+            }
+
+            75% {
+                transform: translateX(-5px);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+
+        }
+
+        /* NÚMEROS */
+
+        .number-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 7px;
+            flex-wrap: wrap;
+            margin: 20px auto;
+            max-width: 500px;
+        }
+
+        .number-buttons button {
+
+            width: 42px;
+            height: 42px;
+
+            border: 1px solid #ccc;
+            border-radius: 9px;
+
+            background: white;
+
+            font-size: 16px;
+
+            cursor: pointer;
+
+            transition:
+                transform .2s ease,
+                background .2s ease;
+        }
+
+        .number-buttons button:hover {
+            transform: translateY(-3px);
+            background: #f0f0ed;
+        }
+
+        /* AÇÕES */
+
+        .game-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .game-button {
+
+            padding: 11px 18px;
+
+            border: 1px solid #ccc;
+            border-radius: 10px;
+
+            background: white;
+
+            cursor: pointer;
+
+            font-family: inherit;
+        }
+
+        .game-button:hover {
+            background: #f0f0ed;
+        }
+
+        .game-message {
+
+            min-height: 35px;
+
+            margin-top: 20px;
+
+            font-size: 14px;
+
+            font-weight: 600;
+        }
+
+        /* TEMA ESCURO */
+
+        body.escuro .sudoku-cell {
+            background: #1a1a1a;
+            color: white;
+            border-color: #444;
+        }
+
+        body.escuro .sudoku-cell.fixed {
+            background: #292929;
+        }
+
+        body.escuro .sudoku-cell:hover:not(.fixed) {
+            background: #252525;
+        }
+
+        body.escuro .number-buttons button,
+        body.escuro .game-button {
+            background: #1a1a1a;
+            color: white;
+            border-color: #444;
+        }
+
+        /* CELULAR */
+
+        @media (max-width: 500px) {
+
+            .sudoku-board {
+                grid-template-columns: repeat(9, 32px);
+            }
+
+            .sudoku-cell {
+                width: 32px;
+                height: 32px;
+                font-size: 13px;
+            }
+
+            .game-status {
+                gap: 25px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<main class="pagina-inicial">
+
+    <button
+        id="tema-btn"
+        class="tema-btn"
+        aria-label="Alterar tema">
+        🌙
+    </button>
+
+    <a href="sudoku.html" class="voltar">
+        ← Dificuldade
+    </a>
+
+    <section class="sudoku-game">
+
+        <div class="icone-pagina">
+            🔢
+        </div>
+
+        <p class="subtitulo">
+            SUDOKU • NÍVEL DIFÍCIL
+        </p>
+
+        <h1>
+            Sudoku Difícil
+        </h1>
+
+        <p class="introducao">
+
+            Complete o quadro usando os números
+            de <strong>1 a 9</strong> sem repetir números
+            em nenhuma linha, coluna ou bloco 3×3.
+
+        </p>
+
+
+        <div class="game-status">
+
+            <div class="status-item">
+
+                Tabuleiro
+
+                <span id="cenario">
+                    1 / 6
+                </span>
+
+            </div>
+
+
+            <div class="status-item">
+
+                Erros
+
+                <span id="erros">
+                    0 / 1
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div
+            id="sudoku-board"
+            class="sudoku-board">
+        </div>
+
+
+        <div class="number-buttons">
+
+            <button onclick="colocarNumero(1)">1</button>
+            <button onclick="colocarNumero(2)">2</button>
+            <button onclick="colocarNumero(3)">3</button>
+            <button onclick="colocarNumero(4)">4</button>
+            <button onclick="colocarNumero(5)">5</button>
+            <button onclick="colocarNumero(6)">6</button>
+            <button onclick="colocarNumero(7)">7</button>
+            <button onclick="colocarNumero(8)">8</button>
+            <button onclick="colocarNumero(9)">9</button>
+
+            <button onclick="apagarNumero()">
+                ⌫
+            </button>
+
+        </div>
+
+
+        <div class="game-actions">
+
+            <button
+                class="game-button"
+                onclick="novoTabuleiro()">
+                Novo Sudoku
+            </button>
+
+            <button
+                class="game-button"
+                onclick="reiniciarTabuleiro()">
+                Reiniciar
+            </button>
+
+        </div>
+
+
+        <div
+            id="game-message"
+            class="game-message">
+        </div>
+
+    </section>
+
+
+    <footer>
+        <p>
+            3B • Feira de Ciências
+        </p>
+    </footer>
+
+</main>
+
+
+<script src="app.js"></script>
+
+
+<script>
+
+/* =====================================================
+   SUDOKUS DIFÍCEIS
+===================================================== */
+
+/*
+    Os seis cenários usam a mesma solução-base,
+    mas possuem diferentes casas reveladas.
+
+    0 = casa vazia.
+*/
+
+const solucaoBase = [
+
+    5, 3, 4, 6, 7, 8, 9, 1, 2,
+    6, 7, 2, 1, 9, 5, 3, 4, 8,
+    1, 9, 8, 3, 4, 2, 5, 6, 7,
+
+    8, 5, 9, 7, 6, 1, 4, 2, 3,
+    4, 2, 6, 8, 5, 3, 7, 9, 1,
+    7, 1, 3, 9, 2, 4, 8, 5, 6,
+
+    9, 6, 1, 5, 3, 7, 2, 8, 4,
+    2, 8, 7, 4, 1, 9, 6, 3, 5,
+    3, 4, 5, 2, 8, 6, 1, 7, 9
+
+];
+
+
+/*
+    Para garantir que cada cenário seja
+    realmente diferente, cada um possui
+    um conjunto diferente de casas vazias.
+*/
+
+const cenarios = [
+
+    [
+        5,0,0,6,0,8,0,0,2,
+        0,7,2,0,9,0,3,0,0,
+        1,0,8,3,0,0,5,6,0,
+
+        0,5,0,7,6,0,0,2,3,
+        4,0,6,0,5,3,0,0,1,
+        0,1,3,9,0,4,8,0,0,
+
+        9,0,0,5,3,7,0,8,0,
+        2,8,0,0,1,0,6,0,5,
+        0,4,5,2,0,6,0,7,9
+    ],
+
+    [
+        0,3,4,0,7,0,9,0,2,
+        6,0,2,1,0,5,0,4,0,
+        0,9,0,3,4,2,5,0,7,
+
+        8,0,9,0,6,1,4,0,0,
+        0,2,0,8,0,3,7,9,1,
+        7,0,3,9,2,0,0,5,6,
+
+        9,6,1,0,0,7,2,8,0,
+        0,8,7,4,1,0,6,0,5,
+        3,4,0,2,8,6,0,7,0
+    ],
+
+    [
+        5,0,0,6,7,0,0,1,2,
+        6,7,0,0,9,5,3,0,8,
+        0,9,8,3,0,2,0,6,7,
+
+        8,5,0,7,6,0,4,2,0,
+        4,0,6,0,5,3,0,9,1,
+        7,1,3,9,0,0,8,5,0,
+
+        9,0,1,5,3,7,0,0,4,
+        2,8,0,4,0,9,6,3,5,
+        0,4,5,0,8,6,1,7,9
+    ],
+
+    [
+        0,3,4,0,7,8,9,0,0,
+        6,7,0,1,0,5,0,4,8,
+        1,0,8,0,4,0,5,6,7,
+
+        8,0,9,7,0,1,4,0,3,
+        4,2,0,8,5,0,7,9,0,
+        0,1,3,0,2,4,8,5,6,
+
+        9,6,0,5,3,0,2,8,4,
+        2,0,7,4,1,9,0,3,5,
+        3,4,5,2,0,6,1,0,9
+    ],
+
+    [
+        5,3,0,0,7,8,0,1,2,
+        0,7,2,1,9,0,3,0,8,
+        1,0,8,3,0,2,5,6,0,
+
+        8,5,9,0,6,1,4,2,0,
+        4,2,0,8,5,0,0,9,1,
+        7,0,3,9,2,4,8,0,6,
+
+        9,6,1,5,0,7,2,8,0,
+        2,8,7,0,1,9,6,3,5,
+        0,4,5,2,8,6,0,7,9
+    ],
+
+    [
+        0,3,4,6,0,0,9,0,2,
+        6,7,0,0,9,5,0,4,8,
+        1,9,8,3,4,0,5,0,0,
+
+        8,0,9,7,6,1,0,2,3,
+        4,2,6,0,0,3,7,9,0,
+        0,1,3,9,2,4,8,0,6,
+
+        9,6,0,5,3,7,2,8,4,
+        2,0,7,4,1,9,6,0,5,
+        3,4,5,2,0,6,1,7,0
+    ]
+
+];
+
+
+/* =====================================================
+   VARIÁVEIS
+===================================================== */
+
+let cenarioAtual = 0;
+
+let erros = 0;
+
+let selecionada = null;
+
+
+/* =====================================================
+   INICIAR
+===================================================== */
+
+function iniciarJogo() {
+
+    cenarioAtual =
+        Math.floor(
+            Math.random() * cenarios.length
+        );
+
+    erros = 0;
+
+    selecionada = null;
+
+    atualizarStatus();
+
+    criarTabuleiro();
+
+    mensagem("");
+
+}
+
+
+/* =====================================================
+   CRIAR TABULEIRO
+===================================================== */
+
+function criarTabuleiro() {
+
+    const board =
+        document.getElementById(
+            "sudoku-board"
+        );
+
+    board.innerHTML = "";
+
+
+    cenarios[cenarioAtual].forEach(
+        (valor, index) => {
+
+            const cell =
+                document.createElement(
+                    "button"
+                );
+
+            cell.className =
+                "sudoku-cell";
+
+
+            if (valor !== 0) {
+
+                cell.textContent =
+                    valor;
+
+                cell.classList.add(
+                    "fixed"
+                );
+
+            } else {
+
+                cell.dataset.index =
+                    index;
+
+
+                cell.onclick = () => {
+
+                    document
+                        .querySelectorAll(
+                            ".sudoku-cell"
+                        )
+                        .forEach(
+                            c =>
+                                c.classList
+                                    .remove(
+                                        "selected"
+                                    )
+                        );
+
+
+                    cell.classList.add(
+                        "selected"
+                    );
+
+
+                    selecionada = index;
+
+                };
+
+            }
+
+
+            board.appendChild(cell);
+
+        }
+    );
+
+}
+
+
+/* =====================================================
+   COLOCAR NÚMERO
+===================================================== */
+
+function colocarNumero(numero) {
+
+    if (selecionada === null) {
+
+        mensagem(
+            "Selecione uma casa primeiro."
+        );
+
+        return;
+
+    }
+
+
+    const cell =
+        document.querySelector(
+            `[data-index="${selecionada}"]`
+        );
+
+
+    const correto =
+        solucaoBase[selecionada] ===
+        numero;
+
+
+    if (!correto) {
+
+        erros = 1;
+
+        cell.classList.add(
+            "erro"
+        );
+
+
+        setTimeout(() => {
+
+            cell.classList.remove(
+                "erro"
+            );
+
+        }, 300);
+
+
+        atualizarStatus();
+
+
+        mensagem(
+            "❌ Você errou! A partida será reiniciada."
+        );
+
+
+        setTimeout(() => {
+
+            reiniciarTabuleiro();
+
+        }, 1300);
+
+
+        return;
+
+    }
+
+
+    cell.textContent =
+        numero;
+
+    cell.classList.remove(
+        "selected"
+    );
+
+    selecionada = null;
+
+
+    verificarConclusao();
+
+}
+
+
+/* =====================================================
+   APAGAR
+===================================================== */
+
+function apagarNumero() {
+
+    if (selecionada === null) {
+        return;
+    }
+
+
+    const cell =
+        document.querySelector(
+            `[data-index="${selecionada}"]`
+        );
+
+
+    cell.textContent = "";
+
+}
+
+
+/* =====================================================
+   VERIFICAR CONCLUSÃO
+===================================================== */
+
+function verificarConclusao() {
+
+    const cells =
+        document.querySelectorAll(
+            ".sudoku-cell"
+        );
+
+
+    let completo = true;
+
+
+    for (
+        let i = 0;
+        i < 81;
+        i++
+    ) {
+
+        if (
+            cells[i].textContent !==
+            String(
+                solucaoBase[i]
+            )
+        ) {
+
+            completo = false;
+
+            break;
+
+        }
+
+    }
+
+
+    if (!completo) {
+        return;
+    }
+
+
+    mensagem(
+        "🎉 Excelente! Você resolveu o Sudoku Difícil!"
+    );
+
+
+    setTimeout(() => {
+
+        novoTabuleiro();
+
+    }, 1800);
+
+}
+
+
+/* =====================================================
+   NOVO TABULEIRO
+===================================================== */
+
+function novoTabuleiro() {
+
+    let novo;
+
+    do {
+
+        novo =
+            Math.floor(
+                Math.random() *
+                cenarios.length
+            );
+
+    } while (
+        novo === cenarioAtual
+    );
+
+
+    cenarioAtual =
+        novo;
+
+    erros = 0;
+
+    selecionada = null;
+
+    atualizarStatus();
+
+    criarTabuleiro();
+
+    mensagem("");
+
+}
+
+
+/* =====================================================
+   REINICIAR
+===================================================== */
+
+function reiniciarTabuleiro() {
+
+    erros = 0;
+
+    selecionada = null;
+
+    atualizarStatus();
+
+    criarTabuleiro();
+
+    mensagem(
+        "🔄 Partida reiniciada."
+    );
+
+}
+
+
+/* =====================================================
+   STATUS
+===================================================== */
+
+function atualizarStatus() {
+
+    document.getElementById(
+        "cenario"
+    ).textContent =
+
+        `${cenarioAtual + 1} / ${cenarios.length}`;
+
+
+    document.getElementById(
+        "erros"
+    ).textContent =
+
+        `${erros} / 1`;
+
+}
+
+
+/* =====================================================
+   MENSAGEM
+===================================================== */
+
+function mensagem(texto) {
+
+    document.getElementById(
+        "game-message"
+    ).textContent = texto;
+
+}
+
+
+/* =====================================================
+   INICIAR
+===================================================== */
+
+iniciarJogo();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Palavras Cruzadas | Feira de Ciências 3B</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .crossword {
+            max-width: 850px;
+            margin: auto;
+            text-align: center;
+        }
+
+        .cross-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 42px);
+            justify-content: center;
+            margin: 35px auto;
+        }
+
+        .cross-cell {
+            width: 42px;
+            height: 42px;
+            border: 1px solid #999;
+            background: white;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .cross-cell.block {
+            background: #222;
+            border-color: #222;
+        }
+
+        .questions {
+            max-width: 650px;
+            margin: 30px auto;
+            text-align: left;
+        }
+
+        .question {
+            margin: 15px 0;
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .question strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .question input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        .check-button {
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 10px;
+            background: #222;
+            color: white;
+            cursor: pointer;
+        }
+
+        body.escuro .question {
+            border-color: #333;
+        }
+
+        body.escuro .question input {
+            background: #1a1a1a;
+            color: white;
+            border-color: #444;
+        }
+
+        body.escuro .cross-cell {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        body.escuro .cross-cell.block {
+            background: #000;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="pagina-inicial">
+
+    <button id="tema-btn" class="tema-btn">🌙</button>
+
+    <a href="jogos.html" class="voltar">← Jogos</a>
+
+    <section class="crossword">
+
+        <div class="icone-pagina">✏️</div>
+
+        <p class="subtitulo">DESAFIO 03</p>
+
+        <h1>Palavras cruzadas</h1>
+
+        <p class="introducao">
+            Resolva as pistas e teste seus conhecimentos sobre
+            vulcões, astronomia e exploração espacial.
+        </p>
+
+        <div class="questions">
+
+            <div class="question">
+                <strong>1. Estrela que fica no centro do Sistema Solar.</strong>
+                <input id="q1" autocomplete="off">
+            </div>
+
+            <div class="question">
+                <strong>2. Rocha derretida que está no interior da Terra.</strong>
+                <input id="q2" autocomplete="off">
+            </div>
+
+            <div class="question">
+                <strong>3. Veículo usado para chegar ao espaço.</strong>
+                <input id="q3" autocomplete="off">
+            </div>
+
+            <div class="question">
+                <strong>4. Caminho que um planeta percorre ao redor de uma estrela.</strong>
+                <input id="q4" autocomplete="off">
+            </div>
+
+            <div class="question">
+                <strong>5. Planeta conhecido por seus anéis.</strong>
+                <input id="q5" autocomplete="off">
+            </div>
+
+        </div>
+
+        <button class="check-button" onclick="verificar()">
+            Verificar respostas
+        </button>
+
+        <p id="resultado"></p>
+
+    </section>
+
+    <footer>
+        <p>3B • Feira de Ciências</p>
+    </footer>
+
+</main>
+
+<script src="app.js"></script>
+
+<script>
+function limpar(texto) {
+    return texto
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase()
+        .trim();
+}
+
+function verificar() {
+
+    const respostas = [
+        ["q1", "SOL"],
+        ["q2", "MAGMA"],
+        ["q3", "FOGUETE"],
+        ["q4", "ORBITA"],
+        ["q5", "SATURNO"]
+    ];
+
+    let pontos = 0;
+
+    respostas.forEach(([id, resposta]) => {
+
+        const campo = document.getElementById(id);
+
+        if (limpar(campo.value) === resposta) {
+            pontos++;
+            campo.style.border = "2px solid #777";
+        } else {
+            campo.style.border = "2px solid #aaa";
+        }
+
+    });
+
+    const resultado = document.getElementById("resultado");
+
+    if (pontos === respostas.length) {
+        resultado.textContent =
+            "🎉 Excelente! Você acertou todas as respostas!";
+    } else {
+        resultado.textContent =
+            `Você acertou ${pontos} de ${respostas.length}. Continue tentando!`;
+    }
+}
+</script>
+
+</body>
+</html>

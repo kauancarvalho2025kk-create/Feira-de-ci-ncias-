@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sudoku | Feira de Ciências 3B</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .dificuldades {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            max-width: 900px;
+            margin: 50px auto 0;
+        }
+
+        .dificuldade-card {
+            position: relative;
+            min-height: 260px;
+            padding: 30px;
+
+            background: #fff;
+            border: 1px solid #e7e7e4;
+            border-radius: 18px;
+
+            text-decoration: none;
+            color: inherit;
+
+            display: flex;
+            flex-direction: column;
+
+            transition:
+                transform .3s ease,
+                box-shadow .3s ease,
+                border-color .3s ease,
+                background .3s ease;
+        }
+
+        .dificuldade-card:hover {
+            transform: translateY(-8px);
+            border-color: #ccc;
+            box-shadow: 0 18px 40px rgba(0,0,0,.08);
+        }
+
+        .dificuldade-numero {
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: #aaa;
+            text-align: right;
+        }
+
+        .dificuldade-icone {
+            font-size: 38px;
+            margin: auto 0 20px;
+        }
+
+        .dificuldade-card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 29px;
+            margin-bottom: 10px;
+        }
+
+        .dificuldade-card p {
+            color: #777;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        body.escuro .dificuldade-card {
+            background: #1a1a1a;
+            border-color: #2b2b2b;
+        }
+
+        body.escuro .dificuldade-card:hover {
+            border-color: #444;
+        }
+
+        body.escuro .dificuldade-card p {
+            color: #999;
+        }
+
+        @media (max-width: 750px) {
+            .dificuldades {
+                grid-template-columns: 1fr;
+            }
+
+            .dificuldade-card {
+                min-height: 190px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="pagina-inicial">
+
+    <button id="tema-btn" class="tema-btn" aria-label="Alterar tema">
+        🌙
+    </button>
+
+    <a href="jogos.html" class="voltar">← Jogos</a>
+
+    <section class="pagina-conteudo">
+
+        <div class="icone-pagina">🔢</div>
+
+        <p class="subtitulo">DESAFIO • SUDOKU</p>
+
+        <h1>Escolha a dificuldade</h1>
+
+        <p class="introducao">
+            Escolha o nível do desafio que você deseja enfrentar.
+            Quanto maior a dificuldade, maior será o desafio!
+        </p>
+
+        <div class="dificuldades">
+
+            <a href="sudoku-facil.html" class="dificuldade-card">
+
+                <div class="dificuldade-numero">01</div>
+
+                <div class="dificuldade-icone">🟢</div>
+
+                <h2>Fácil</h2>
+
+                <p>
+                    Um desafio para começar e aprender a lógica
+                    do Sudoku.
+                </p>
+
+            </a>
+
+
+            <a href="sudoku-medio.html" class="dificuldade-card">
+
+                <div class="dificuldade-numero">02</div>
+
+                <div class="dificuldade-icone">🟡</div>
+
+                <h2>Médio</h2>
+
+                <p>
+                    Mais casas vazias e desafios que exigem
+                    mais atenção.
+                </p>
+
+            </a>
+
+
+            <a href="sudoku-dificil.html" class="dificuldade-card">
+
+                <div class="dificuldade-numero">03</div>
+
+                <div class="dificuldade-icone">🔴</div>
+
+                <h2>Difícil</h2>
+
+                <p>
+                    Um verdadeiro desafio para quem quer testar
+                    seus conhecimentos.
+                </p>
+
+            </a>
+
+        </div>
+
+    </section>
+
+    <footer>
+        <p>3B • Feira de Ciências</p>
+    </footer>
+
+</main>
+
+<script src="app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Feira de Ciências 3B</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="pagina-inicial">
+
+        <button id="tema-btn" class="tema-btn" aria-label="Alterar tema">
+            🌙
+        </button>
+
+        <section class="cabecalho">
+            <p class="subtitulo">PROJETO CIENTÍFICO</p>
+
+            <h1>FEIRA DE CIÊNCIAS <span>3B</span></h1>
+<div class="data-hora">
+    <div id="data-atual">Carregando...</div>
+    <div id="hora-atual">00:00:00</div>
+</div>
+            <p class="descricao">
+                Descubra, explore e conheça mais sobre os fenômenos
+                que tornam a ciência tão fascinante.
+            </p>
+        </section>
+
+        <section class="opcoes">
+
+            <a href="vulcoes.html" class="card">
+                <div class="numero">01</div>
+                <div class="icone">🌋</div>
+
+                <div class="conteudo-card">
+                    <h2>Vulcões</h2>
+                    <p>Descubra os fenômenos por trás das erupções vulcânicas.</p>
+                </div>
+
+                <div class="seta">→</div>
+            </a>
+
+            <a href="sistema-solar.html" class="card">
+                <div class="numero">02</div>
+                <div class="icone">🪐</div>
+
+                <div class="conteudo-card">
+                    <h2>Sistema Solar</h2>
+                    <p>Explore os planetas e os mistérios do nosso sistema.</p>
+                </div>
+
+                <div class="seta">→</div>
+            </a>
+
+            <a href="foguete.html" class="card">
+                <div class="numero">03</div>
+                <div class="icone">🚀</div>
+
+                <div class="conteudo-card">
+                    <h2>Foguetes</h2>
+                    <p>Conheça a ciência por trás da exploração espacial.</p>
+                </div>
+
+                <div class="seta">→</div>
+            </a>
+<a href="jogos.html" class="card">
+    <div class="numero">04</div>
+    <div class="icone">🎮</div>
+
+    <div class="conteudo-card">
+        <h2>Jogos</h2>
+        <p>Teste seus conhecimentos científicos de uma forma divertida.</p>
+    </div>
+
+    <div class="seta">→</div>
+</a>
+        </section>
+
+        <footer>
+            <p>3B • Feira de Ciências</p>
+        </footer>
+
+    </main>
+
+    <script src="app.js"></script><script>
+const temaBtn = document.getElementById("tema-btn");
+
+function atualizarTema() {
+
+    const tema =
+        localStorage.getItem("tema") || "claro";
+
+    if (tema === "escuro") {
+
+        document.body.classList.add("escuro");
+
+        temaBtn.textContent = "☀️";
+
+    } else {
+
+        document.body.classList.remove("escuro");
+
+        temaBtn.textContent = "🌙";
+
+    }
+
+}
+
+
+temaBtn.addEventListener("click", () => {
+
+    const escuro =
+        document.body.classList.contains("escuro");
+
+
+    if (escuro) {
+
+        localStorage.setItem(
+            "tema",
+            "claro"
+        );
+
+    } else {
+
+        localStorage.setItem(
+            "tema",
+            "escuro"
+        );
+
+    }
+
+
+    atualizarTema();
+
+});
+
+
+atualizarTema();
+</script>

@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Sudoku Fácil | Feira de Ciências 3B</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+
+        /* =========================
+           ÁREA DO JOGO
+        ========================= */
+
+        .sudoku-game {
+            max-width: 700px;
+            margin: auto;
+            text-align: center;
+        }
+
+        .game-status {
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+            margin: 30px 0;
+
+            font-size: 13px;
+        }
+
+        .status-item span {
+            display: block;
+            margin-top: 5px;
+
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+
+        /* =========================
+           TABULEIRO
+        ========================= */
+
+        .sudoku-board {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 68px);
+
+            width: max-content;
+
+            margin: 30px auto;
+
+            border: 3px solid #222;
+        }
+
+        .sudoku-cell {
+            width: 68px;
+            height: 68px;
+
+            border: 1px solid #aaa;
+
+            background: white;
+
+            font-family: 'DM Sans', sans-serif;
+
+            font-size: 24px;
+            font-weight: 600;
+
+            text-align: center;
+
+            cursor: pointer;
+
+            transition:
+                background .2s ease,
+                transform .15s ease;
+        }
+
+        .sudoku-cell:hover:not(.fixed) {
+            background: #f1f1ef;
+        }
+
+        .sudoku-cell.fixed {
+            background: #e9e9e6;
+            cursor: default;
+        }
+
+        .sudoku-cell.selected {
+            outline: 3px solid #777;
+            outline-offset: -3px;
+        }
+
+        .sudoku-cell.erro {
+            animation: erro .25s ease;
+        }
+
+        @keyframes erro {
+
+            0% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            50% {
+                transform: translateX(5px);
+            }
+
+            75% {
+                transform: translateX(-5px);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+
+        }
+
+
+        /* =========================
+           NÚMEROS
+        ========================= */
+
+        .number-buttons {
+
+            display: flex;
+
+            justify-content: center;
+
+            gap: 8px;
+
+            flex-wrap: wrap;
+
+            margin: 25px auto;
+        }
+
+        .number-buttons button {
+
+            width: 48px;
+            height: 48px;
+
+            border: 1px solid #ccc;
+
+            border-radius: 10px;
+
+            background: white;
+
+            font-size: 18px;
+
+            cursor: pointer;
+
+            transition:
+                transform .2s ease,
+                background .2s ease;
+        }
+
+        .number-buttons button:hover {
+
+            transform: translateY(-3px);
+
+            background: #f0f0ed;
+
+        }
+
+
+        /* =========================
+           BOTÕES
+        ========================= */
+
+        .game-actions {
+
+            display: flex;
+
+            justify-content: center;
+
+            gap: 10px;
+
+            margin-top: 20px;
+
+            flex-wrap: wrap;
+
+        }
+
+        .game-button {
+
+            padding: 11px 18px;
+
+            border: 1px solid #ccc;
+
+            border-radius: 10px;
+
+            background: white;
+
+            cursor: pointer;
+
+            font-family: inherit;
+
+        }
+
+        .game-button:hover {
+
+            background: #f0f0ed;
+
+        }
+
+
+        /* =========================
+           MENSAGEM
+        ========================= */
+
+        .game-message {
+
+            min-height: 30px;
+
+            margin-top: 25px;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+        }
+
+
+        /* =========================
+           TEMA ESCURO
+        ========================= */
+
+        body.escuro .sudoku-cell {
+
+            background: #1a1a1a;
+
+            color: white;
+
+            border-color: #444;
+
+        }
+
+        body.escuro .sudoku-cell.fixed {
+
+            background: #292929;
+
+        }
+
+        body.escuro .sudoku-cell:hover:not(.fixed) {
+
+            background: #252525;
+
+        }
+
+        body.escuro .number-buttons button,
+        body.escuro .game-button {
+
+            background: #1a1a1a;
+
+            color: white;
+
+            border-color: #444;
+
+        }
+
+
+        /* =========================
+           CELULAR
+        ========================= */
+
+        @media (max-width: 450px) {
+
+            .sudoku-board {
+
+                grid-template-columns:
+                    repeat(4, 58px);
+
+            }
+
+            .sudoku-cell {
+
+                width: 58px;
+
+                height: 58px;
+
+                font-size: 21px;
+
+            }
+
+            .game-status {
+
+                gap: 20px;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<main class="pagina-inicial">
+
+
+    <button
+        id="tema-btn"
+        class="tema-btn"
+        aria-label="Alterar tema"
+    >
+        🌙
+    </button>
+
+
+    <a
+        href="sudoku.html"
+        class="voltar"
+    >
+        ← Dificuldade
+    </a>
+
+
+    <section class="sudoku-game">
+
+
+        <div class="icone-pagina">
+            🔢
+        </div>
+
+
+        <p class="subtitulo">
+            SUDOKU • NÍVEL FÁCIL
+        </p>
+
+
+        <h1>
+            Sudoku Fácil
+        </h1>
+
+
+        <p class="introducao">
+
+            Complete o quadro colocando os números de
+            <strong>1 a 4</strong> sem repetir números
+            na mesma linha, coluna ou bloco.
+
+        </p>
+
+
+        <!-- STATUS -->
+
+        <div class="game-status">
+
+            <div class="status-item">
+
+                Tabuleiro
+
+                <span id="cenario">
+                    1 / 5
+                </span>
+
+            </div>
+
+
+            <div class="status-item">
+
+                Erros
+
+                <span id="erros">
+                    0 / 3
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- TABULEIRO -->
+
+        <div
+            id="sudoku-board"
+            class="sudoku-board"
+        ></div>
+
+
+        <!-- NÚMEROS -->
+
+        <div class="number-buttons">
+
+            <button onclick="colocarNumero(1)">
+                1
+            </button>
+
+            <button onclick="colocarNumero(2)">
+                2
+            </button>
+
+            <button onclick="colocarNumero(3)">
+                3
+            </button>
+
+            <button onclick="colocarNumero(4)">
+                4
+            </button>
+
+            <button onclick="apagarNumero()">
+                ⌫
+            </button>
+
+        </div>
+
+
+        <!-- AÇÕES -->
+
+        <div class="game-actions">
+
+            <button
+                class="game-button"
+                onclick="novoTabuleiro()"
+            >
+                Novo Sudoku
+            </button>
+
+            <button
+                class="game-button"
+                onclick="reiniciarTabuleiro()"
+            >
+                Reiniciar
+            </button>
+
+        </div>
+
+
+        <div
+            id="game-message"
+            class="game-message"
+        ></div>
+
+
+    </section>
+
+
+    <footer>
+
+        <p>
+            3B • Feira de Ciências
+        </p>
+
+    </footer>
+
+
+</main>
+
+
+<script src="app.js"></script>
+
+
+<script>
+
+
+/* =====================================================
+   SUDOKUS FÁCEIS
+===================================================== */
+
+
+/*
+    Cada objeto possui:
+
+    puzzle = tabuleiro apresentado ao jogador
+
+    solution = solução correta
+
+    0 = espaço vazio
+*/
+
+
+const sudokusFaceis = [
+
+    {
+
+        puzzle: [
+
+            1, 0, 3, 0,
+            0, 4, 0, 2,
+            2, 0, 4, 0,
+            0, 3, 0, 1
+
+        ],
+
+        solution: [
+
+            1, 2, 3, 4,
+            3, 4, 1, 2,
+            2, 1, 4, 3,
+            4, 3, 2, 1
+
+        ]
+
+    },
+
+
+    {
+
+        puzzle: [
+
+            0, 2, 0, 4,
+            3, 0, 1, 0,
+            0, 1, 0, 3,
+            4, 0, 2, 0
+
+        ],
+
+        solution: [
+
+            1, 2, 3, 4,
+            3, 4, 1, 2,
+            2, 1, 4, 3,
+            4, 3, 2, 1
+
+        ]
+
+    },
+
+
+    {
+
+        puzzle: [
+
+            1, 0, 0, 4,
+            0, 4, 1, 0,
+            2, 0, 0, 3,
+            0, 3, 2, 0
+
+        ],
+
+        solution: [
+
+            1, 2, 3, 4,
+            3, 4, 1, 2,
+            2, 1, 4, 3,
+            4, 3, 2, 1
+
+        ]
+
+    },
+
+
+    {
+
+        puzzle: [
+
+            0, 2, 3, 0,
+            3, 0, 0, 2,
+            0, 1, 4, 0,
+            4, 0, 0, 1
+
+        ],
+
+        solution: [
+
+            1, 2, 3, 4,
+            3, 4, 1, 2,
+            2, 1, 4, 3,
+            4, 3, 2, 1
+
+        ]
+
+    },
+
+
+    {
+
+        puzzle: [
+
+            1, 0, 3, 0,
+            0, 4, 0, 2,
+            0, 1, 0, 3,
+            4, 0, 2, 0
+
+        ],
+
+        solution: [
+
+            1, 2, 3, 4,
+            3, 4, 1, 2,
+            2, 1, 4, 3,
+            4, 3, 2, 1
+
+        ]
+
+    }
+
+];
+
+
+/* =====================================================
+   VARIÁVEIS
+===================================================== */
+
+let sudokuAtual;
+
+let numeroCenario;
+
+let erros = 0;
+
+let selecionada = null;
+
+
+/* =====================================================
+   INICIAR
+===================================================== */
+
+function iniciarJogo() {
+
+    /*
+        Escolhe aleatoriamente um dos cinco cenários.
+    */
+
+    numeroCenario =
+        Math.floor(
+            Math.random() * sudokusFaceis.length
+        );
+
+
+    sudokuAtual =
+        JSON.parse(
+            JSON.stringify(
+                sudokusFaceis[numeroCenario]
+            )
+        );
+
+
+    erros = 0;
+
+    selecionada = null;
+
+    atualizarStatus();
+
+    criarTabuleiro();
+
+    mensagem("");
+
+}
+
+
+/* =====================================================
+   CRIAR TABULEIRO
+===================================================== */
+
+function criarTabuleiro() {
+
+    const board =
+        document.getElementById(
+            "sudoku-board"
+        );
+
+    board.innerHTML = "";
+
+
+    sudokuAtual.puzzle.forEach(
+        (valor, index) => {
+
+
+            const cell =
+                document.createElement(
+                    "button"
+                );
+
+
+            cell.className =
+                "sudoku-cell";
+
+
+            /*
+                Se houver número no puzzle,
+                ele é fixo.
+            */
+
+            if (valor !== 0) {
+
+                cell.textContent = valor;
+
+                cell.classList.add(
+                    "fixed"
+                );
+
+            }
+
+
+            /*
+                Espaços vazios podem
+                ser selecionados.
+            */
+
+            else {
+
+                cell.dataset.index =
+                    index;
+
+
+                cell.onclick = () => {
+
+                    document
+                        .querySelectorAll(
+                            ".sudoku-cell"
+                        )
+                        .forEach(
+                            c =>
+                                c.classList
+                                    .remove(
+                                        "selected"
+                                    )
+                        );
+
+
+                    cell.classList.add(
+                        "selected"
+                    );
+
+
+                    selecionada = index;
+
+                };
+
+            }
+
+
+            board.appendChild(cell);
+
+        }
+    );
+
+}
+
+
+/* =====================================================
+   COLOCAR NÚMERO
+===================================================== */
+
+function colocarNumero(numero) {
+
+    if (selecionada === null) {
+
+        mensagem(
+            "Selecione uma casa primeiro."
+        );
+
+        return;
+
+    }
+
+
+    const cell =
+        document.querySelector(
+            `[data-index="${selecionada}"]`
+        );
+
+
+    /*
+        Verifica imediatamente
+        se o número está correto.
+    */
+
+    const correto =
+        sudokuAtual.solution[
+            selecionada
+        ] === numero;
+
+
+    if (!correto) {
+
+        erros++;
+
+        cell.classList.add(
+            "erro"
+        );
+
+
+        setTimeout(() => {
+
+            cell.classList.remove(
+                "erro"
+            );
+
+        }, 300);
+
+
+        atualizarStatus();
+
+
+        /*
+            Três erros:
+            reinicia o tabuleiro.
+        */
+
+        if (erros >= 3) {
+
+            mensagem(
+                "❌ Você atingiu 3 erros. O Sudoku será reiniciado."
+            );
+
+
+            setTimeout(() => {
+
+                reiniciarTabuleiro();
+
+            }, 1300);
+
+
+        } else {
+
+            mensagem(
+                `❌ Número incorreto! Você ainda tem ${
+                    3 - erros
+                } chance(s).`
+            );
+
+        }
+
+
+        return;
+
+    }
+
+
+    /*
+        Número correto.
+    */
+
+    cell.textContent =
+        numero;
+
+
+    cell.classList.remove(
+        "selected"
+    );
+
+
+    selecionada = null;
+
+
+    verificarConclusao();
+
+}
+
+
+/* =====================================================
+   APAGAR
+===================================================== */
+
+function apagarNumero() {
+
+    if (selecionada === null) {
+
+        return;
+
+    }
+
+
+    const cell =
+        document.querySelector(
+            `[data-index="${selecionada}"]`
+        );
+
+
+    cell.textContent = "";
+
+}
+
+
+/* =====================================================
+   VERIFICAR CONCLUSÃO
+===================================================== */
+
+function verificarConclusao() {
+
+    const cells =
+        document.querySelectorAll(
+            ".sudoku-cell"
+        );
+
+
+    let completo = true;
+
+
+    for (
+        let i = 0;
+        i < 16;
+        i++
+    ) {
+
+        if (
+            cells[i].textContent !==
+            String(
+                sudokuAtual.solution[i]
+            )
+        ) {
+
+            completo = false;
+
+            break;
+
+        }
+
+    }
+
+
+    if (!completo) {
+
+        return;
+
+    }
+
+
+    mensagem(
+        "🎉 Parabéns! Sudoku resolvido! Preparando outro desafio..."
+    );
+
+
+    /*
+        Depois de resolver,
+        carrega automaticamente
+        outro cenário.
+    */
+
+    setTimeout(() => {
+
+        novoTabuleiro();
+
+    }, 1800);
+
+}
+
+
+/* =====================================================
+   NOVO TABULEIRO
+===================================================== */
+
+function novoTabuleiro() {
+
+    let novo;
+
+
+    /*
+        Tenta escolher um cenário
+        diferente do atual.
+    */
+
+    do {
+
+        novo =
+            Math.floor(
+                Math.random() *
+                sudokusFaceis.length
+            );
+
+    }
+
+    while (
+        novo === numeroCenario &&
+        sudokusFaceis.length > 1
+    );
+
+
+    numeroCenario = novo;
+
+
+    sudokuAtual =
+        JSON.parse(
+            JSON.stringify(
+                sudokusFaceis[
+                    numeroCenario
+                ]
+            )
+        );
+
+
+    erros = 0;
+
+    selecionada = null;
+
+
+    atualizarStatus();
+
+    criarTabuleiro();
+
+    mensagem("");
+
+}
+
+
+/* =====================================================
+   REINICIAR O MESMO TABULEIRO
+===================================================== */
+
+function reiniciarTabuleiro() {
+
+    sudokuAtual.puzzle =
+        [...sudokusFaceis[numeroCenario].puzzle];
+
+    erros = 0;
+
+    selecionada = null;
+
+    atualizarStatus();
+
+    criarTabuleiro();
+
+    mensagem(
+        "🔄 Tabuleiro reiniciado."
+    );
+
+}
+
+
+/* =====================================================
+   STATUS
+===================================================== */
+
+function atualizarStatus() {
+
+    document.getElementById(
+        "cenario"
+    ).textContent =
+
+        `${numeroCenario + 1} / ${
+            sudokusFaceis.length
+        }`;
+
+
+    document.getElementById(
+        "erros"
+    ).textContent =
+
+        `${erros} / 3`;
+
+}
+
+
+/* =====================================================
+   MENSAGEM
+===================================================== */
+
+function mensagem(texto) {
+
+    document.getElementById(
+        "game-message"
+    ).textContent = texto;
+
+}
+
+
+/* =====================================================
+   INICIAR
+===================================================== */
+
+iniciarJogo();
+
+
+</script>
+
+</body>
+</html>

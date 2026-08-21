@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caça-palavras | Feira de Ciências 3B</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<main class="pagina-inicial">
+
+    <button
+        id="tema-btn"
+        class="tema-btn"
+        aria-label="Alterar tema">
+        🌙
+    </button>
+
+    <a href="jogos.html" class="voltar">
+        ← Jogos
+    </a>
+
+    <section class="word-game">
+
+        <div class="icone-pagina">
+            🔎
+        </div>
+
+        <p class="subtitulo">
+            DESAFIO • CAÇA-PALAVRAS
+        </p>
+
+        <h1>
+            Caça-palavras
+        </h1>
+
+        <p class="introducao">
+            Encontre as cinco palavras escondidas.
+            Elas estão relacionadas aos temas da
+            Feira de Ciências.
+        </p>
+
+        <div class="game-status">
+
+            <div class="status-item">
+                Cenário
+                <span id="cenario">
+                    1 / 10
+                </span>
+            </div>
+
+            <div class="status-item">
+                Encontradas
+                <span id="encontradas">
+                    0 / 5
+                </span>
+            </div>
+
+        </div>
+
+        <div
+            id="word-list"
+            class="word-list">
+        </div>
+
+        <div
+            id="word-grid"
+            class="word-grid">
+        </div>
+
+        <div
+            id="game-message"
+            class="game-message">
+        </div>
+
+        <div class="game-actions">
+
+            <button
+                class="game-button"
+                onclick="novoCenario()">
+                Novo cenário
+            </button>
+
+        </div>
+
+    </section>
+
+    <footer>
+        <p>
+            3B • Feira de Ciências
+        </p>
+    </footer>
+
+</main><style>
+
+.word-game {
+    max-width: 900px;
+    margin: auto;
+    text-align: center;
+}
+
+.game-status {
+    display: flex;
+    justify-content: center;
+    gap: 45px;
+    margin: 25px 0;
+    font-size: 13px;
+}
+
+.status-item span {
+    display: block;
+    margin-top: 5px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.word-list {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    max-width: 700px;
+    margin: 25px auto;
+}
+
+.word {
+    padding: 8px 13px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    font-size: 13px;
+    transition: .3s;
+}
+
+.word.found {
+    text-decoration: line-through;
+    opacity: .4;
+}
+
+.word-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 38px);
+    width: max-content;
+    margin: 30px auto;
+    border: 2px solid #222;
+}
+
+.letter {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid #ccc;
+    background: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+}
+
+.letter.selected {
+    background: #444;
+    color: white;
+}
+
+.letter.found {
+    background: #888;
+    color: white;
+}
+
+.game-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.game-button {
+    padding: 11px 18px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    background: white;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.game-message {
+    min-height: 35px;
+    margin-top: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+body.escuro .letter {
+    background: #1a1a1a;
+    color: white;
+    border-color: #444;
+}
+
+body.escuro .game-button {
+    background: #1a1a1a;
+    color: white;
+    border-color: #444;
+}
+
+@media (max-width: 600px) {
+
+    .word-grid {
+        grid-template-columns: repeat(12, 28px);
+    }
+
+    .letter {
+        width: 28px;
+        height: 28px;
+        font-size: 10px;
+    }
+
+    .game-status {
+        gap: 25px;
+    }
+
+}
+
+</style><script>
+
+/* ================================
+   CONFIGURAÇÕES
+================================ */
+
+const TAMANHO = 12;
+
+const cenarios = [
+
+    {
+        palavras: [
+            "MAGMA",
+            "CRATERA",
+            "LAVA",
+            "VULCAO",
+            "CINZAS"
+        ]
+    },
+
+    {
+        palavras: [
+            "MARTE",
+            "JUPITER",
+            "SATURNO",
+            "VENUS",
+            "MERCURIO"
+        ]
+    },
+
+    {
+        palavras: [
+            "FOGUETE",
+            "ORBITA",
+            "PROPULSAO",
+            "ASTRONAUTA",
+            "LANCAMENTO"
+        ]
+    },
+
+    {
+        palavras: [
+            "TERREMOTO",
+            "ERUPCAO",
+            "MAGMA",
+            "MANTO",
+            "CHAMINE"
+        ]
+    },
+
+    {
+        palavras: [
+            "PLANETA",
+            "ASTEROIDE",
+            "COMETA",
+            "SATELITE",
+            "ORBITA"
+        ]
+    },
+
+    {
+        palavras: [
+            "FOGUETE",
+            "MOTOR",
+            "COMBUSTIVEL",
+            "ESTAGIO",
+            "ESPACO"
+        ]
+    },
+
+    {
+        palavras: [
+            "VULCAO",
+            "ERUPCAO",
+            "CRATERA",
+            "LAVA",
+            "ROCHA"
+        ]
+    },
+
+    {
+        palavras: [
+            "SOL",
+            "TERRA",
+            "LUA",
+            "NETUNO",
+            "URANO"
+        ]
+    },
+
+    {
+        palavras: [
+            "NASA",
+            "FOGUETE",
+            "ORBITA",
+            "COSMOS",
+            "SONDA"
+        ]
+    },
+
+    {
+        palavras: [
+            "VULCAO",
+            "MAGMA",
+            "MARTE",
+            "FOGUETE",
+            "ASTEROIDE"
+        ]
+    }
+
+];
+
+
+/* ================================
+   VARIÁVEIS
+================================ */
+
+let cenarioAtual = 0;
+
+let grade = [];
+
+let palavrasEncontradas = [];
+
+let inicioSelecao = null;
+
+
+/* ================================
+   DIREÇÕES
+================================ */
+
+const direcoes = [
+
+    [0, 1],
+    [0, -1],
+
+    [1, 0],
+    [-1, 0],
+
+    [1, 1],
+    [-1, -1],
+
+    [1, -1],
+    [-1, 1]
+
+];
+
+
+/* ================================
+   INICIAR
+================================ */
+
+function iniciarJogo() {
+
+    cenarioAtual =
+        Math.floor(
+            Math.random() *
+            cenarios.length
+        );
+
+    criarCenario();
+
+}
+
+
+/* ================================
+   CRIAR CENÁRIO
+================================ */
+
+function criarCenario() {
+
+    palavrasEncontradas = [];
+
+    inicioSelecao = null;
+
+    grade = Array.from(
+        { length: TAMANHO },
+        () => Array(TAMANHO).fill("")
+    );
+
+
+    cenarios[cenarioAtual].palavras
+        .forEach(palavra => {
+
+            colocarPalavra(palavra);
+
+        });
+
+
+    const letras =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+
+    for (
+        let linha = 0;
+        linha < TAMANHO;
+        linha++
+    ) {
+
+        for (
+            let coluna = 0;
+            coluna < TAMANHO;
+            coluna++
+        ) {
+
+            if (
+                grade[linha][coluna] === ""
+            ) {
+
+                grade[linha][coluna] =
+                    letras[
+                        Math.floor(
+                            Math.random() *
+                            letras.length
+                        )
+                    ];
+
+            }
+
+        }
+
+    }
+
+
+    atualizarInterface();
+
+}
+
+
+/* ================================
+   COLOCAR PALAVRA
+================================ */
+
+function colocarPalavra(palavra) {
+
+    for (
+        let tentativa = 0;
+        tentativa < 500;
+        tentativa++
+    ) {
+
+        const direcao =
+            direcoes[
+                Math.floor(
+                    Math.random() *
+                    direcoes.length
+                )
+            ];
+
+
+        const linha =
+            Math.floor(
+                Math.random() *
+                TAMANHO
+            );
+
+
+        const coluna =
+            Math.floor(
+                Math.random() *
+                TAMANHO
+            );
+
+
+        const fimLinha =
+            linha +
+            direcao[0] *
+            (palavra.length - 1);
+
+
+        const fimColuna =
+            coluna +
+            direcao[1] *
+            (palavra.length - 1);
+
+
+        if (
+            fimLinha < 0 ||
+            fimLinha >= TAMANHO ||
+            fimColuna < 0 ||
+            fimColuna >= TAMANHO
+        ) {
+
+            continue;
+
+        }
+
+
+        let podeColocar = true;
+
+
+        for (
+            let i = 0;
+            i < palavra.length;
+            i++
+        ) {
+
+            const l =
+                linha +
+                direcao[0] * i;
+
+            const c =
+                coluna +
+                direcao[1] * i;
+
+
+            if (
+                grade[l][c] !== "" &&
+                grade[l][c] !== palavra[i]
+            ) {
+
+                podeColocar = false;
+
+                break;
+
+            }
+
+        }
+
+
+        if (!podeColocar)
+            continue;
+
+
+        for (
+            let i = 0;
+            i < palavra.length;
+            i++
+        ) {
+
+            const l =
+                linha +
+                direcao[0] * i;
+
+            const c =
+                coluna +
+                direcao[1] * i;
+
+
+            grade[l][c] =
+                palavra[i];
+
+        }
+
+
+        return true;
+
+    }
+
+
+    return false;
+
+}
+
+
+/* ================================
+   INTERFACE
+================================ */
+
+function atualizarInterface() {
+
+    document.getElementById(
+        "cenario"
+    ).textContent =
+        `${cenarioAtual + 1} / ${cenarios.length}`;
+
+
+    document.getElementById(
+        "encontradas"
+    ).textContent =
+        "0 / 5";
+
+
+    criarLista();
+
+    criarGrade();
+
+    mensagem("");
+
+}
+
+
+/* ================================
+   LISTA
+================================ */
+
+function criarLista() {
+
+    const lista =
+        document.getElementById(
+            "word-list"
+        );
+
+
+    lista.innerHTML = "";
+
+
+    cenarios[cenarioAtual].palavras
+        .forEach(palavra => {
+
+            const item =
+                document.createElement(
+                    "div"
+                );
+
+
+            item.className = "word";
+
+            item.id =
+                "word-" + palavra;
+
+            item.textContent =
+                palavra;
+
+
+            lista.appendChild(item);
+
+        });
+
+}
+
+
+/* ================================
+   GRADE
+================================ */
+
+function criarGrade() {
+
+    const container =
+        document.getElementById(
+            "word-grid"
+        );
+
+
+    container.innerHTML = "";
+
+
+    for (
+        let linha = 0;
+        linha < TAMANHO;
+        linha++
+    ) {
+
+        for (
+            let coluna = 0;
+            coluna < TAMANHO;
+            coluna++
+        ) {
+
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+
+            button.className =
+                "letter";
+
+
+            button.textContent =
+                grade[linha][coluna];
+
+
+            button.dataset.linha =
+                linha;
+
+            button.dataset.coluna =
+                coluna;
+
+
+            button.onclick = () => {
+
+                selecionarCelula(
+                    linha,
+                    coluna
+                );
+
+            };
+
+
+            container.appendChild(
+                button
+            );
+
+        }
+
+    }
+
+}
+
+
+/* ================================
+   SELEÇÃO
+================================ */
+
+function selecionarCelula(
+    linha,
+    coluna
+) {
+
+    if (
+        inicioSelecao === null
+    ) {
+
+        inicioSelecao = {
+            linha,
+            coluna
+        };
+
+
+        limparSelecao();
+
+
+        marcarCelula(
+            linha,
+            coluna
+        );
+
+
+        mensagem(
+            "Selecione agora a última letra."
+        );
+
+
+        return;
+
+    }
+
+
+    const fim = {
+        linha,
+        coluna
+    };
+
+
+    verificarSelecao(
+        inicioSelecao,
+        fim
+    );
+
+
+    inicioSelecao = null;
+
+}
+
+
+/* ================================
+   VERIFICAR
+================================ */
+
+function verificarSelecao(
+    inicio,
+    fim
+) {
+
+    const deltaLinha =
+        fim.linha -
+        inicio.linha;
+
+
+    const deltaColuna =
+        fim.coluna -
+        inicio.coluna;
+
+
+    const linha =
+        deltaLinha === 0;
+
+
+    const coluna =
+        deltaColuna === 0;
+
+
+    const diagonal =
+        Math.abs(deltaLinha) ===
+        Math.abs(deltaColuna);
+
+
+    if (
+        !linha &&
+        !coluna &&
+        !diagonal
+    ) {
+
+        mensagem(
+            "⚠️ Selecione uma linha reta."
+        );
+
+        limparSelecao();
+
+        return;
+
+    }
+
+
+    const passoLinha =
+        deltaLinha === 0
+            ? 0
+            : deltaLinha /
+              Math.abs(deltaLinha);
+
+
+    const passoColuna =
+        deltaColuna === 0
+            ? 0
+            : deltaColuna /
+              Math.abs(deltaColuna);
+
+
+    const tamanho =
+        Math.max(
+            Math.abs(deltaLinha),
+            Math.abs(deltaColuna)
+        ) + 1;
+
+
+    let palavra = "";
+
+    const celulas = [];
+
+
+    for (
+        let i = 0;
+        i < tamanho;
+        i++
+    ) {
+
+        const l =
+            inicio.linha +
+            passoLinha * i;
+
+
+        const c =
+            inicio.coluna +
+            passoColuna * i;
+
+
+        palavra +=
+            grade[l][c];
+
+
+        celulas.push({
+            linha: l,
+            coluna: c
+        });
+
+    }
+
+
+    const invertida =
+        palavra
+            .split("")
+            .reverse()
+            .join("");
+
+
+    let encontrada = null;
+
+
+    cenarios[cenarioAtual].palavras
+        .forEach(p => {
+
+            if (
+                palavra === p ||
+                invertida === p
+            ) {
+
+                encontrada = p;
+
+            }
+
+        });
+
+
+    if (
+        encontrada &&
+        !palavrasEncontradas.includes(
+            encontrada
+        )
+    ) {
+
+        palavrasEncontradas.push(
+            encontrada
+        );
+
+
+        marcarEncontrada(
+            celulas
+        );
+
+
+        const item =
+            document.getElementById(
+                "word-" + encontrada
+            );
+
+
+        if (item) {
+
+            item.classList.add(
+                "found"
+            );
+
+        }
+
+
+        document.getElementById(
+            "encontradas"
+        ).textContent =
+            `${palavrasEncontradas.length} / 5`;
+
+
+        if (
+            palavrasEncontradas.length === 5
+        ) {
+
+            mensagem(
+                "🎉 Parabéns! Todas as palavras foram encontradas!"
+            );
+
+
+            setTimeout(
+                novoCenario,
+                1800
+            );
+
+        } else {
+
+            mensagem(
+                `🔎 Palavra encontrada: ${encontrada}`
+            );
+
+        }
+
+    } else {
+
+        mensagem(
+            "Essa não é uma das palavras procuradas."
+        );
+
+        limparSelecao();
+
+    }
+
+}
+
+
+/* ================================
+   MARCAR
+================================ */
+
+function marcarCelula(
+    linha,
+    coluna
+) {
+
+    const celula =
+        document.querySelector(
+            `[data-linha="${linha}"][data-coluna="${coluna}"]`
+        );
+
+
+    if (celula) {
+
+        celula.classList.add(
+            "selected"
+        );
+
+    }
+
+}
+
+
+function marcarEncontrada(
+    celulas
+) {
+
+    celulas.forEach(posicao => {
+
+        const celula =
+            document.querySelector(
+                `[data-linha="${posicao.linha}"][data-coluna="${posicao.coluna}"]`
+            );
+
+
+        if (celula) {
+
+            celula.classList.remove(
+                "selected"
+            );
+
+            celula.classList.add(
+                "found"
+            );
+
+        }
+
+    });
+
+}
+
+
+/* ================================
+   LIMPAR
+================================ */
+
+function limparSelecao() {
+
+    document
+        .querySelectorAll(
+            ".letter.selected"
+        )
+        .forEach(celula => {
+
+            celula.classList.remove(
+                "selected"
+            );
+
+        });
+
+}
+
+
+/* ================================
+   NOVO CENÁRIO
+================================ */
+
+function novoCenario() {
+
+    let novo;
+
+
+    do {
+
+        novo =
+            Math.floor(
+                Math.random() *
+                cenarios.length
+            );
+
+    } while (
+        novo === cenarioAtual
+    );
+
+
+    cenarioAtual = novo;
+
+
+    criarCenario();
+
+}
+
+
+/* ================================
+   MENSAGEM
+================================ */
+
+function mensagem(texto) {
+
+    document.getElementById(
+        "game-message"
+    ).textContent = texto;
+
+}
+
+
+/* ================================
+   INICIAR
+================================ */
+
+iniciarJogo();
+
+</script>
+<script>
+const temaBtn = document.getElementById("tema-btn");
+
+function atualizarTema() {
+
+    const tema =
+        localStorage.getItem("tema") || "claro";
+
+    if (tema === "escuro") {
+
+        document.body.classList.add("escuro");
+
+        temaBtn.textContent = "☀️";
+
+    } else {
+
+        document.body.classList.remove("escuro");
+
+        temaBtn.textContent = "🌙";
+
+    }
+
+}
+
+
+temaBtn.addEventListener("click", () => {
+
+    const escuro =
+        document.body.classList.contains("escuro");
+
+
+    if (escuro) {
+
+        localStorage.setItem(
+            "tema",
+            "claro"
+        );
+
+    } else {
+
+        localStorage.setItem(
+            "tema",
+            "escuro"
+        );
+
+    }
+
+
+    atualizarTema();
+
+});
+
+
+atualizarTema();
+</script>
+</body>
+
+</html>
